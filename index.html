@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>ママの報告会</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #242720;
+      --muted: #72756d;
+      --line: #a0a0a0;
+      --accent: #4c4c4c;
+    }
+    * { box-sizing: border-box; }
+    html { scrollbar-width: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    body {
+      margin: 0;
+      background-color: #fff;
+      background-image: url("images/artboard1-100.jpg");
+      background-position: center top;
+      background-size: 100% auto;
+      background-repeat: repeat-y;
+      background-attachment: scroll;
+      color: var(--ink);
+      font-family: "Kozuka Gothic Pro", "Kozuka Gothic Pr6N", "小塚ゴシック Pr6N", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page { width: min(1440px, 100%); margin-inline: auto; padding: 0 5.2vw 72px; }
+    header {
+      min-height: 106px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      gap: 20px;
+    }
+    .wordmark { font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+    .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    main { padding-top: clamp(54px, 9vw, 112px); }
+    .intro { margin-bottom: clamp(38px, 6vw, 76px); }
+    h1 { margin: 0; font-size: clamp(34px, 6vw, 72px); line-height: 1.18; font-weight: 500; letter-spacing: .035em; }
+    .rule { width: 44px; height: 2px; background: var(--accent); margin-top: 28px; }
+    .intro-portrait { display: block; width: min(100%, 360px); aspect-ratio: 1; margin-top: 24px; padding: 8px; border: 1px solid var(--ink); background: rgba(255,255,255,.32); }
+    .intro-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    #archive-grid { scroll-margin-top: 24px; }
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(16px, 3.2vw, 46px);
+      row-gap: clamp(38px, 6vw, 76px);
+    }
+    .entry { min-width: 0; }
+    .photo-frame { overflow: hidden; background: #e5e3dc; aspect-ratio: 2.5 / 1; }
+    .photo-trigger { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+    .photo-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .entry-name { margin: 15px 0 0; font-size: 15px; line-height: 1.5; font-weight: 400; letter-spacing: .04em; }
+    .entry-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .entry-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0 0; padding: 0; list-style: none; }
+    .entry-tags li { border: 1px solid #c9cec5; border-radius: 999px; padding: 5px 10px; color: var(--accent); font-size: 11px; line-height: 1.4; }
+    .friends-section { margin-top: clamp(54px, 8vw, 100px); padding-top: clamp(38px, 6vw, 70px); border-top: 2px dotted var(--accent); }
+    .friends-title { margin: 0 0 24px; padding: 12px 0; border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); font-size: clamp(21px, 3vw, 32px); font-weight: 400; letter-spacing: .04em; }
+    .friends-frame { position: relative; width: min(100%, 360px); margin-inline: auto; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--ink); padding: 8px; background: rgba(255,255,255,.32); display: grid; place-items: center; color: inherit; font: inherit; cursor: pointer; }
+    .friends-frame img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+    .friends-placeholder { color: var(--accent); font-size: 13px; letter-spacing: .08em; }
+    .detail-dialog { width: min(420px, calc((100dvh - 28px) * 5 / 7), calc(100vw - 32px)); height: min(588px, calc((100vw - 32px) * 7 / 5), calc(100dvh - 28px)); aspect-ratio: 5 / 7; max-height: 90dvh; padding: 0; border: 1px solid #777; background: #ffffff; color: var(--ink); }
+    .detail-dialog::backdrop { background: rgba(26, 29, 20, .62); }
+    .detail-card { display: flex; flex-direction: column; height: 100%; overflow: auto; padding: clamp(16px, 4vw, 26px); background: #ffffff; }
+    .detail-close { display: block; margin: 0 0 14px auto; padding: 8px 12px; border: 1px solid var(--ink); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    .detail-image { display: block; width: 100%; height: 40%; min-height: 130px; flex: 0 0 40%; object-fit: contain; background: transparent; }
+    .detail-name { margin: 20px 0 16px; padding-bottom: 12px; border-bottom: 3px double var(--ink); font-size: clamp(22px, 4vw, 34px); font-weight: 500; }
+    .detail-list { display: flex; flex-direction: column; gap: 10px; margin: 0; font-size: 14px; line-height: 1.7; }
+    .detail-field { margin: 0; }
+    .detail-label { margin: 0 0 2px; color: var(--muted); font-size: 12px; }
+    .detail-value { margin: 0; white-space: pre-wrap; }
+    .report-block { padding: 10px 12px; border: 1px solid #d8e65f; background: #ffffff; }
+    .report-text { margin: 0; white-space: pre-wrap; }
+    .report-main { font-weight: 700; }
+    .report-context-label { margin: 10px 0 3px; color: var(--muted); font-size: 12px; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .detail-tags li { border: 1px solid #a8ad90; padding: 3px 9px; font-size: 12px; }
+    footer { margin-top: 80px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+    @media (max-width: 640px) {
+      .page { padding-inline: 20px; padding-bottom: 44px; }
+      header { min-height: 76px; }
+      main { padding-top: 52px; }
+      .archive-grid { grid-template-columns: 1fr; row-gap: 36px; }
+      .photo-frame { aspect-ratio: 2.25 / 1; }
+      .friends-frame { width: min(100%, 320px); }
+      .intro-portrait { width: min(100%, 320px); }
+      .entry-name { margin-top: 12px; font-size: 14px; }
+      footer { margin-top: 54px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .photo-frame img { transition: transform 350ms ease; }
+      .entry:hover .photo-frame img { transform: scale(1.015); }
+    }
+    .page { width: min(1180px, 100%); min-height: 100svh; margin-inline: auto; padding: 32px 5.2vw 64px; }
+    main { padding-top: 0; }
+    .view[hidden] { display: none !important; }
+    .home-view { min-height: calc(100svh - 96px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .home-title { margin: 0; font-size: clamp(28px, 4vw, 44px); font-weight: 400; letter-spacing: .05em; }
+    .home-icons { width: min(720px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 4vw, 42px); margin-top: clamp(30px, 6vw, 58px); }
+    .home-icon { width: 100%; aspect-ratio: 1; overflow: hidden; padding: 7px; border: 1px solid var(--ink); background: rgba(255,255,255,.28); }
+    .home-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .home-search { margin: clamp(24px, 4vw, 40px) 0 0; }
+    .home-search-results { display: grid; width: min(600px, 100%); gap: 12px; margin-top: 18px; }
+    .home-search-results[hidden] { display: none !important; }
+    .search-result-card { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1px solid #d8e65f; background: #fff; text-align: left; }
+    .search-result-photo { display: block; width: 100%; height: auto; }
+    .search-result-source { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
+    .search-result-title { margin: 0 0 6px; font-size: 15px; font-weight: 500; }
+    .search-result-text { margin: 0; font-size: 13px; line-height: 1.6; }
+    .room-view { min-height: calc(100svh - 96px); }
+    .home-button { display: inline-flex; width: 46px; height: 46px; align-items: center; justify-content: center; margin: 0 0 24px; padding: 0; border: 1px solid var(--ink); border-radius: 50%; background: rgba(255,255,255,.9); color: var(--ink); text-decoration: none; }
+    .home-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .scroll-rail { position: fixed; z-index: 900; top: 0; right: 0; width: 58px; height: 100dvh; pointer-events: none; }
+    .scroll-rail[hidden] { display: none !important; }
+    .scroll-thumb { position: absolute; top: 0; left: 50%; display: flex; width: 100%; height: min(32vh, 280px); min-height: 180px; align-items: center; justify-content: center; padding: 0; transform: translateX(-50%); border: 0; background: transparent; touch-action: none; pointer-events: auto; }
+    .scroll-thumb img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: contain; filter: brightness(0); }
+    .room-title { margin: 0 0 34px; font-size: clamp(24px, 3.5vw, 34px); line-height: 1.3; font-weight: 400; letter-spacing: .04em; }
+    .room-search { width: min(100%, 600px); margin: -14px 0 26px; }
+    .room-search input { width: 100%; padding: 11px 14px; border: 1px solid #888; border-radius: 2px; background: rgba(255,255,255,.94); color: var(--ink); font: inherit; font-size: 14px; }
+    .room-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .search-status { display: block; min-height: 1.4em; margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .sort-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: -14px 0 20px; }
+    .sort-button { padding: 7px 13px; border: 1px solid #999; border-radius: 2px; background: rgba(255,255,255,.92); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+    .sort-button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .sort-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .my-report-list { display: grid; max-width: 900px; gap: 14px; }
+    .my-report-card { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 1.2fr); gap: 18px; align-items: center; padding: 12px; border: 1px solid #d8e65f; background: #fff; }
+    .my-report-photo-trigger { display: block; width: 100%; padding: 0; border: 0; background: transparent; }
+    .my-report-photo { display: block; width: 100%; height: auto; }
+    .my-report-meta { margin: 0 0 12px; font-size: 13px; }
+    .my-report-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .my-report-tags li { padding: 3px 8px; border: 1px solid #d8e65f; font-size: 11px; }
+    .her-room-content { max-width: 900px; }
+    .her-room-photo { display: block; width: min(280px, 100%); aspect-ratio: 1; margin: 0 0 26px; object-fit: cover; }
+    .report-list { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (max-width: 640px) {
+      .page { padding: 22px 20px 44px; }
+      .home-view, .room-view { min-height: calc(100svh - 66px); }
+      .home-icons { gap: 14px; }
+      .home-icon { padding: 5px; }
+      .search-result-card { grid-template-columns: 84px minmax(0, 1fr); }
+      .home-button { margin-bottom: 20px; }
+      .room-title { margin-bottom: 26px; }
+      .my-report-card { grid-template-columns: 1fr; gap: 12px; }
+      .her-room-photo { width: min(220px, 100%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main>
+      <section class="view home-view" id="home" aria-labelledby="site-title">
+        <h1 class="home-title" id="site-title">ママの報告会</h1>
+        <div class="home-icons" aria-label="部屋を選ぶ">
+          <button class="home-icon" id="open-my-room" type="button" aria-label="私の母の部屋を開く">
+            <img src="images/my.jpg" alt="">
+          </button>
+          <button class="home-icon" id="open-her-room" type="button" aria-label="あ・いの母の部屋を開く">
+            <img src="images/her1.jpg" alt="">
+          </button>
+          <button class="home-icon" id="open-tari-room" type="button" aria-label="た・りの母の部屋を開く">
+            <img src="images/her mama2.jpg" alt="">
+          </button>
+        </div>
+        <label class="room-search home-search">
+          <input id="all-search" type="search" placeholder="キーワードを入力" aria-label="すべての部屋の内容を検索">
+          <span class="search-status" id="all-search-status" aria-live="polite"></span>
+        </label>
+        <div class="home-search-results" id="all-search-results" hidden></div>
+      </section>
+      <section class="view room-view" id="my-room" aria-labelledby="my-room-title" hidden>
+        <button class="home-button" type="button" data-go-home aria-label="ホームへ戻る" onclick="document.getElementById('my-room').hidden=true;document.getElementById('her-room').hidden=true;document.getElementById('home').hidden=false;window.scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg></button>
+        <h1 class="room-title" id="my-room-title">私の母</h1>
+        <label class="room-search">
+          <input id="my-search" type="search" placeholder="キーワードを入力" aria-label="私の母の内容を検索">
+          <span class="search-status" id="my-search-status" aria-live="polite"></span>
+        </label>
+        <div class="sort-controls" role="group" aria-label="写真の並び順">
+          <button class="sort-button" type="button" data-my-sort="added" aria-pressed="true">追加順</button>
+          <button class="sort-button" type="button" data-my-sort="time" aria-pressed="false">時刻順</button>
+          <button class="sort-button" type="button" data-my-sort="date" aria-pressed="false">日付順</button>
+        </div>
+        <div class="my-report-list" id="my-reports"></div>
+      </section>
+      <section class="view room-view" id="her-room" aria-labelledby="her-room-title" hidden>
+        <button class="home-button" type="button" data-go-home aria-label="ホームへ戻る" onclick="document.getElementById('my-room').hidden=true;document.getElementById('her-room').hidden=true;document.getElementById('home').hidden=false;window.scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg></button>
+        <h1 class="room-title" id="her-room-title">あ・いの母</h1>
+        <label class="room-search">
+          <input id="her-search" type="search" placeholder="キーワードを入力" aria-label="あ・いの母の内容を検索">
+          <span class="search-status" id="her-search-status" aria-live="polite"></span>
+        </label>
+        <div class="her-room-content">
+          <img class="her-room-photo" src="images/her1.jpg" alt="">
+          <div class="report-list" id="her-reports"></div>
+        </div>
+      </section>
+      <section class="view room-view" id="tari-room" aria-labelledby="tari-room-title" hidden>
+        <button class="home-button" type="button" data-go-home aria-label="ホームへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg></button>
+        <h1 class="room-title" id="tari-room-title">た・りの母</h1>
+        <label class="room-search">
+          <input id="tari-search" type="search" placeholder="キーワードを入力" aria-label="た・りの母の内容を検索">
+          <span class="search-status" id="tari-search-status" aria-live="polite"></span>
+        </label>
+        <div class="her-room-content">
+          <img class="her-room-photo" src="images/her mama2.jpg" alt="">
+          <div class="report-list" id="tari-reports"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-name">
+    <div class="detail-card">
+      <button class="detail-close" id="detail-close" type="button" aria-label="詳細カードを閉じる">閉じる</button>
+      <img class="detail-image" id="detail-image" alt="">
+      <h2 class="detail-name" id="detail-name"></h2>
+      <div class="detail-list" id="detail-list"></div>
+    </div>
+  </dialog>
+  <div class="scroll-rail" id="scroll-rail" hidden aria-hidden="true">
+    <button class="scroll-thumb" id="scroll-thumb" type="button" tabindex="-1">
+      <img src="images/scroll-text.png" alt="">
+    </button>
+  </div>
+  <script>
+    // 写真を追加するときは、images フォルダに置いて、この一覧にも1件追加してください。
+    const items = [
+      {
+        image: "images/01.jpg",
+        date: "2026-12-01",
+        name: "今日さ、",
+        time: "18:53",
+        place: "私の部屋",
+        detailPlace: "私の部屋、ベッドに座っている",
+        situation: "私は説明会を受けている。お母さんは帰宅直後。ただいまと言いにくる。何をしてるの？と聞いてきた。ベッドに座り、私のネクタイをつけてふざけながらベッドに座った。その日会ったおばあちゃんについて話してきた。楽しそう。",
+        reason: "簡単な報告と、出来事を伝えたいから。",
+        tags: ["帰宅直後", "私のネクタイを付けてふざけ出した", "楽しそう"]
+      },
+      {
+        image: "images/02.jpg",
+        date: "2026-12-01",
+        name: "〇〇あるよ 〜",
+        time: "23:54",
+        place: "リビング",
+        detailPlace: "リビング、ソファーに座っている",
+        situation: "私は最近ピリ辛きゅうり漬けにはまっている。お母さんはいつものお酒を飲んでいる。そのきゅうりがあるよと伝えてくれた。自信満々な顔をしている。",
+        reason: "これ好きやろって買ってるのと、食べさせたいから。",
+        tags: ["お風呂上がり", "お酒を飲んでいた", "楽しそう"]
+      },
+      {
+        image: "images/03.jpg",
+        date: "2026-12-04",
+        name: "お母さん寝るよ〜",
+        time: "00:18",
+        place: "私の部屋",
+        detailPlace: "私の部屋",
+        situation: "楽しそうに「寝るよ」と伝えにきた。",
+        reason: "(ここに言葉)",
+        tags: ["寝る直後", "楽しそうに「寝るよ」と伝えにきた"]
+      },
+      {
+        image: "images/04.jpg",
+        date: "2026-08-02",
+        name: "写真だけ",
+        time: "21:45",
+        place: "LINE",
+        detailPlace: "個人LINE",
+        situation: "不定期開催の幼少期写真会。母の状況は全く分からない。",
+        reason: "可愛くてたまらないから",
+        tags: ["時間関係なし不定期で送られてくる"]
+      },
+      {
+        image: "images/05.jpg",
+        date: "2026-12-07",
+        name: "ファッションショーしてるねん",
+        time: "22:52",
+        place: "私の部屋、隣の部屋",
+        detailPlace: "私の部屋、服のある部屋、鏡の前",
+        situation: "私は自分の部屋に行こうとする。鏡の前で母がロングコートを着ている。すごい格好をしていたため、咄嗟に何してるのと聞く。ファッションショーをしてるらしい。次は私の部屋に入ってくる。これ探してたやつと言われる。",
+        reason: "年末が近いため、断捨離をしているのだとか。",
+        tags: ["お風呂上がり", "楽しそう"]
+      }
+    ];
+
+    const homeView = document.getElementById("home");
+    const myRoom = document.getElementById("my-room");
+    const herRoom = document.getElementById("her-room");
+    const tariRoom = document.getElementById("tari-room");
+    const myReports = document.getElementById("my-reports");
+    const reports = document.getElementById("her-reports");
+    const tariReports = document.getElementById("tari-reports");
+    const allSearchResults = document.getElementById("all-search-results");
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+        .format(new Date(`${date}T00:00:00Z`));
+    }
+
+    const dialog = document.getElementById("detail-dialog");
+    const detailImage = document.getElementById("detail-image");
+    const detailName = document.getElementById("detail-name");
+    const detailList = document.getElementById("detail-list");
+
+    function openDetail(item) {
+      detailImage.src = item.image;
+      detailName.textContent = item.name;
+      detailList.replaceChildren();
+      for (const [label, value] of [
+        ["日付", formatDate(item.date)],
+        ["時刻", item.time],
+        ["さらに詳しい場所", item.detailPlace],
+        ["その時の母の状況をさらに詳しく", item.situation],
+        ["母の理由", item.reason]
+      ]) {
+        const field = document.createElement("section");
+        field.className = "detail-field";
+        const heading = document.createElement("h3");
+        heading.className = "detail-label";
+        heading.textContent = label;
+        const description = document.createElement("p");
+        description.className = "detail-value";
+        description.textContent = value;
+        field.append(heading, description);
+        detailList.append(field);
+      }
+      dialog.showModal();
+    }
+
+    document.getElementById("detail-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    function addMyReportCard(item) {
+      const card = document.createElement("article");
+      card.className = "my-report-card";
+      card.dataset.addedIndex = String(items.indexOf(item));
+      card.dataset.date = item.date;
+      card.dataset.time = item.time;
+      card.dataset.search = [item.name, item.date, item.time, item.place, item.detailPlace, item.situation, item.reason, item.tags.join(" ")].join(" ");
+      const photo = document.createElement("img");
+      photo.className = "my-report-photo";
+      photo.src = item.image;
+      photo.alt = "";
+      photo.loading = "lazy";
+      const photoTrigger = document.createElement("button");
+      photoTrigger.className = "my-report-photo-trigger";
+      photoTrigger.type = "button";
+      photoTrigger.setAttribute("aria-label", `${item.name}の詳細を表示`);
+      photoTrigger.append(photo);
+      photoTrigger.addEventListener("click", () => openDetail(item));
+      const info = document.createElement("div");
+      const meta = document.createElement("p");
+      meta.className = "my-report-meta";
+      meta.textContent = `${item.time}　／　${item.place}`;
+      const tagList = document.createElement("ul");
+      tagList.className = "my-report-tags";
+      for (const tag of item.tags) {
+        const tagItem = document.createElement("li");
+        tagItem.textContent = `＃${tag}`;
+        tagList.append(tagItem);
+      }
+      info.append(meta, tagList);
+      card.append(photoTrigger, info);
+      myReports.append(card);
+    }
+
+    function addReportBlock(report) {
+      const block = document.createElement("section");
+      block.className = "report-block";
+      block.dataset.search = `${report.text} ${report.context}`;
+      const body = document.createElement("p");
+      body.className = "report-text report-main";
+      body.textContent = report.text;
+      const contextLabel = document.createElement("p");
+      contextLabel.className = "report-context-label";
+      contextLabel.textContent = "母の状況・理由";
+      const context = document.createElement("p");
+      context.className = "report-text";
+      context.textContent = report.context;
+      block.append(body, contextLabel, context);
+      reports.append(block);
+    }
+
+    items.forEach(addMyReportCard);
+
+    const mySortButtons = document.querySelectorAll("[data-my-sort]");
+    function sortMyReports(mode) {
+      const cards = Array.from(myReports.children);
+      cards.sort((a, b) => {
+        if (mode === "time") {
+          const timeDifference = a.dataset.time.localeCompare(b.dataset.time);
+          return timeDifference || a.dataset.date.localeCompare(b.dataset.date) || Number(a.dataset.addedIndex) - Number(b.dataset.addedIndex);
+        }
+        if (mode === "date") {
+          const dateDifference = a.dataset.date.localeCompare(b.dataset.date);
+          return dateDifference || a.dataset.time.localeCompare(b.dataset.time) || Number(a.dataset.addedIndex) - Number(b.dataset.addedIndex);
+        }
+        return Number(a.dataset.addedIndex) - Number(b.dataset.addedIndex);
+      });
+      cards.forEach((card) => myReports.append(card));
+      mySortButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mySort === mode)));
+    }
+    mySortButtons.forEach((button) => button.addEventListener("click", () => sortMyReports(button.dataset.mySort)));
+
+    const friendReports = [
+      { text: "SNSの可愛い子供見せても、「うちの子の方が可愛かったで」とか言ってくる。", context: "自分の息子、娘が世界で一番可愛いと思ってるから。" },
+      { text: "小さい頃の同じエピソード何回も話してくる。", context: "これ系は私が街で見かけたちっちゃい子とかSNSの子供の動画見せた時とかに話してくることが多い。" },
+      { text: "次の日の起床時間とか予定を何度も聞いてくる。", context: "これに関しては一貫性がない。期限が良かろうと悪かろうと朝でも夜でも、何してる時でも聞いてくる。" },
+      { text: "めっちゃおっきい声出すから何かとおもたら大したことない。", context: "晩御飯作ってる時で観たいテレビがあるとかで急いでる時が特に多い。" },
+      { text: "お洋服買うとファッションショーして見せてくれる。", context: "これは夜お風呂入る前にやってる、多分化粧落とす前に着てみたくなるんやと思う。" }
+    ];
+    friendReports.forEach(addReportBlock);
+
+    const tariReportsData = [
+      { text: "ままもう寝るよ？", context: "眠そうだし、早く寝て欲しそう。" },
+      { text: "夜ご飯何がいい？", context: "食べてる途中やからなんも出てこんの分かってて半笑い、出てきたらラッキーくらいで聞いてきてる。" },
+      { text: "美容院行った日は見つめてくる。", context: "ちょっとニヤニヤしながら。あまりに気付かないと｢ねえ、なんか気付くことない？｣とかヒント出してくる。" }
+    ];
+    tariReportsData.forEach(addTariReportBlock);
+
+    function addTariReportBlock(report) {
+      const block = document.createElement("section");
+      block.className = "report-block";
+      block.dataset.search = `${report.text} ${report.context}`;
+      const body = document.createElement("p");
+      body.className = "report-text report-main";
+      body.textContent = report.text;
+      const contextLabel = document.createElement("p");
+      contextLabel.className = "report-context-label";
+      contextLabel.textContent = "母の状況・理由";
+      const context = document.createElement("p");
+      context.className = "report-text";
+      context.textContent = report.context;
+      block.append(body, contextLabel, context);
+      tariReports.append(block);
+    }
+
+    function normalizeSearch(value) {
+      return value.normalize("NFKC").toLocaleLowerCase("ja-JP").replace(/[\s\p{P}\p{S}]/gu, "");
+    }
+
+    function tokenSimilarity(token, text) {
+      if (text.includes(token)) return 1;
+      const chars = [...new Set(Array.from(token))];
+      if (chars.length < 2) return 0;
+      const charCoverage = chars.filter((char) => text.includes(char)).length / chars.length;
+      const grams = [];
+      for (let i = 0; i < token.length - 1; i++) grams.push(token.slice(i, i + 2));
+      const gramCoverage = grams.filter((gram) => text.includes(gram)).length / grams.length;
+      return Math.max(charCoverage * 0.72, gramCoverage);
+    }
+
+    function setupSearch(inputId, list, statusId) {
+      const input = document.getElementById(inputId);
+      const status = document.getElementById(statusId);
+      input.addEventListener("input", () => {
+        const terms = input.value.split(/[\s、,，]+/).map(normalizeSearch).filter(Boolean);
+        let shown = 0;
+        for (const card of list.children) {
+          const text = normalizeSearch(card.dataset.search || "");
+          const matches = !terms.length || scoreSearch(terms, text) > 0;
+          card.hidden = !matches;
+          if (matches) shown++;
+        }
+        status.textContent = terms.length ? (shown ? `${shown}件` : "一致する内容がありません") : "";
+      });
+    }
+
+    function scoreSearch(terms, text) {
+      const scores = terms.map((term) => tokenSimilarity(term, text));
+      if (scores.some((score) => score < 0.4)) return 0;
+      return scores.reduce((total, score) => total + score, 0) / scores.length;
+    }
+
+    setupSearch("my-search", myReports, "my-search-status");
+    setupSearch("her-search", reports, "her-search-status");
+    setupSearch("tari-search", tariReports, "tari-search-status");
+
+    const searchableItems = [
+      ...items.map((item) => ({
+        source: "私の母",
+        title: item.name,
+        image: item.image,
+        text: item.situation,
+        context: `${item.time}／${item.place}　＃${item.tags.join("　＃")}　母の理由：${item.reason}`,
+        searchText: [item.name, item.date, item.time, item.place, item.detailPlace, item.situation, item.reason, item.tags.join(" ")].join(" ")
+      })),
+      ...friendReports.map((report) => ({
+        source: "あ・いの母",
+        title: "",
+        image: "images/her1.jpg",
+        text: report.text,
+        context: `母の状況・理由：${report.context}`,
+        searchText: `${report.text} ${report.context}`
+      })),
+      ...tariReportsData.map((report) => ({
+        source: "た・りの母",
+        title: "",
+        image: "images/her mama2.jpg",
+        text: report.text,
+        context: `母の状況・理由：${report.context}`,
+        searchText: `${report.text} ${report.context}`
+      }))
+    ];
+
+    const allSearchInput = document.getElementById("all-search");
+    const allSearchStatus = document.getElementById("all-search-status");
+    allSearchInput.addEventListener("input", () => {
+      const terms = allSearchInput.value.split(/[\s、,，]+/).map(normalizeSearch).filter(Boolean);
+      allSearchResults.replaceChildren();
+      if (!terms.length) {
+        allSearchResults.hidden = true;
+        allSearchStatus.textContent = "";
+        return;
+      }
+      const matches = searchableItems
+        .map((item) => ({ item, score: scoreSearch(terms, normalizeSearch(item.searchText)) }))
+        .filter((result) => result.score > 0)
+        .sort((a, b) => b.score - a.score);
+      for (const { item } of matches) {
+        const card = document.createElement("article");
+        card.className = "search-result-card";
+        const image = document.createElement("img");
+        image.className = "search-result-photo";
+        image.src = item.image;
+        image.alt = "";
+        const content = document.createElement("div");
+        const source = document.createElement("p");
+        source.className = "search-result-source";
+        source.textContent = item.source;
+        const title = document.createElement("h2");
+        title.className = "search-result-title";
+        title.textContent = item.title || item.text;
+        const text = document.createElement("p");
+        text.className = "search-result-text report-main";
+        text.textContent = item.title ? item.text : "";
+        const context = document.createElement("p");
+        context.className = "search-result-text";
+        context.textContent = item.context;
+        content.append(source, title);
+        if (item.title) content.append(text);
+        content.append(context);
+        card.append(image, content);
+        allSearchResults.append(card);
+      }
+      allSearchResults.hidden = false;
+      allSearchStatus.textContent = matches.length ? `${matches.length}件` : "一致する内容がありません";
+    });
+
+    function showView(view) {
+      document.querySelectorAll(".view").forEach((section) => { section.hidden = section !== view; });
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById("open-my-room").addEventListener("click", () => showView(myRoom));
+    document.getElementById("open-her-room").addEventListener("click", () => showView(herRoom));
+    document.getElementById("open-tari-room").addEventListener("click", () => showView(tariRoom));
+    document.querySelectorAll("[data-go-home]").forEach((button) => {
+      button.addEventListener("click", () => showView(homeView));
+    });
+
+    const scrollRail = document.getElementById("scroll-rail");
+    const scrollThumb = document.getElementById("scroll-thumb");
+    let dragOffset = 0;
+    let activePointerId = null;
+
+    function updateScrollThumb() {
+      const viewportHeight = window.innerHeight;
+      const scrollRange = Math.max(0, document.documentElement.scrollHeight - viewportHeight);
+      if (scrollRange <= 0) {
+        scrollRail.hidden = true;
+        return;
+      }
+      scrollRail.hidden = false;
+      const thumbHeight = Math.min(viewportHeight, Math.max(120, Math.min(viewportHeight * 0.32, 280)));
+      scrollThumb.style.height = `${thumbHeight}px`;
+      const maxTop = viewportHeight - thumbHeight;
+      scrollThumb.style.top = `${maxTop * (window.scrollY / scrollRange)}px`;
+    }
+
+    function scrollFromPointer(clientY) {
+      const scrollRange = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const maxTop = window.innerHeight - scrollThumb.offsetHeight;
+      if (scrollRange <= 0 || maxTop <= 0) return;
+      const top = Math.max(0, Math.min(maxTop, clientY - dragOffset));
+      window.scrollTo(0, scrollRange * (top / maxTop));
+    }
+
+    scrollThumb.addEventListener("pointerdown", (event) => {
+      activePointerId = event.pointerId;
+      dragOffset = event.clientY - scrollThumb.getBoundingClientRect().top;
+      scrollThumb.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    scrollThumb.addEventListener("pointermove", (event) => {
+      if (event.pointerId === activePointerId) scrollFromPointer(event.clientY);
+    });
+    scrollThumb.addEventListener("pointerup", (event) => {
+      if (event.pointerId === activePointerId) activePointerId = null;
+    });
+    scrollThumb.addEventListener("pointercancel", () => { activePointerId = null; });
+    window.addEventListener("scroll", updateScrollThumb, { passive: true });
+    window.addEventListener("resize", updateScrollThumb);
+    window.addEventListener("load", updateScrollThumb);
+    document.addEventListener("load", (event) => {
+      if (event.target instanceof HTMLImageElement) updateScrollThumb();
+    }, true);
+    if ("ResizeObserver" in window) new ResizeObserver(updateScrollThumb).observe(document.body);
+    updateScrollThumb();
+  </script>
+</body>
+</html>
